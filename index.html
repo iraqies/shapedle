@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121213">
+  <meta name="color-scheme" content="dark">
+  <title>Shapedle: draw shapes with Wordle guesses</title>
+  <meta name="description" content="Pick a shape, enter the Wordle answer, and Shapedle finds real guesses whose tile colors draw it.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="icon-btn" id="btn-help" type="button" aria-label="How Shapedle works">?</button>
+      <h1>Shapedle</h1>
+      <button class="icon-btn" id="btn-contrast" type="button" aria-pressed="false" aria-label="High contrast colors" title="High contrast colors"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <noscript><p class="noscript">Shapedle needs JavaScript to run.</p></noscript>
+
+  <main class="layout">
+    <div class="col col-left">
+      <section class="panel word-panel" style="order:1" aria-labelledby="word-label">
+        <label class="label" id="word-label" for="answer">Answer word</label>
+        <div class="word-row">
+          <input id="answer" class="word-input" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;" aria-describedby="word-status">
+          <button id="btn-reveal" class="btn ghost" type="button" aria-pressed="false">Hide</button>
+          <button id="btn-today" class="btn" type="button">Today&rsquo;s word</button>
+        </div>
+        <p id="word-status" class="hint" role="status"></p>
+      </section>
+
+      <section class="board-sec" style="order:3" aria-label="Shape board">
+        <div id="board" class="board" role="grid" aria-label="Shape grid, 6 rows by 5 columns"></div>
+      </section>
+
+      <section class="tools" style="order:4" aria-label="Drawing tools">
+        <div class="brushes" role="radiogroup" aria-label="Brush">
+          <button class="brush" type="button" role="radio" aria-checked="true" data-brush="0"><span class="swatch s0"></span>Gray</button>
+          <button class="brush" type="button" role="radio" aria-checked="false" data-brush="1"><span class="swatch s1"></span>Yellow</button>
+          <button class="brush" type="button" role="radio" aria-checked="false" data-brush="2"><span class="swatch s2"></span>Green</button>
+          <button class="brush" type="button" role="radio" aria-checked="false" data-brush="-1"><span class="swatch s-1"></span>Erase</button>
+        </div>
+        <div class="chiprow">
+          <button class="chip" id="btn-mirror" type="button" aria-pressed="false">Mirror</button>
+          <button class="chip" id="btn-shuffle" type="button">Shuffle words</button>
+          <button class="chip" id="btn-find" type="button">Find words</button>
+          <button class="chip" id="btn-clear" type="button">Clear</button>
+        </div>
+      </section>
+
+      <section class="share" style="order:7" aria-label="Share">
+        <div class="chiprow">
+          <button class="chip" id="btn-copy-emoji" type="button">Copy emoji</button>
+          <button class="chip" id="btn-png" type="button">Save image</button>
+          <button class="chip" id="btn-copy-words" type="button">Copy words</button>
+          <button class="chip" id="btn-link" type="button">Copy link</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="col col-right">
+      <section class="presets-sec" style="order:2" aria-labelledby="presets-title">
+        <div class="sec-head">
+          <h2 id="presets-title">Shapes</h2>
+          <div class="sec-actions">
+            <button class="chip" id="btn-surprise" type="button">Surprise me</button>
+            <button class="chip" id="btn-autofit" type="button" aria-pressed="true" title="Adjust a shape's tiles so this word can draw it">Auto-fit</button>
+          </div>
+        </div>
+        <div id="presets" class="presets"></div>
+      </section>
+
+      <div id="status" class="status" style="order:5" role="status"></div>
+
+      <section id="finder" class="finder" style="order:5" hidden aria-live="polite"></section>
+
+      <section class="results-sec" style="order:6" aria-labelledby="results-title">
+        <h2 id="results-title">Guesses</h2>
+        <ol id="results" class="results"></ol>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="help" class="dialog" aria-labelledby="help-title">
+    <h2 id="help-title">How Shapedle works</h2>
+    <ol>
+      <li><strong>Pick a shape</strong> or paint your own on the board. Gray = letter not in the word, yellow = in the word but wrong spot, green = right spot.</li>
+      <li><strong>Set the answer</strong>: tap <em>Today&rsquo;s word</em> or type any 5-letter word.</li>
+      <li>Shapedle looks through the Wordle word list for <strong>real guesses</strong> that give exactly those colors, one per row. Tap a word to swap it, or <em>Shuffle words</em> for a new set.</li>
+      <li><strong>Only row 6 can be all green.</strong> An all-green row means the answer was found, so it ends the game; row 6 is the answer itself.</li>
+      <li>Not every shape works for every word. <em>Auto-fit</em> nudges tiles to the closest drawing a word can make, and <em>Find words</em> lists answers that can draw your exact shape.</li>
+    </ol>
+    <p class="hint">Painting tips: drag across tiles to paint, tap a painted tile with the same brush to erase it. Keys 1&ndash;4 switch brush, M toggles mirror.</p>
+    <form method="dialog"><button class="btn" autofocus>Got it</button></form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="words.js"></script>
+  <script src="solver.js"></script>
+  <script src="presets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

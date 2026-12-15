@@ -1,0 +1,12 @@
+{
+  "name": "Shapedle",
+  "short_name": "Shapedle",
+  "description": "Draw shapes with Wordle guesses.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#121213",
+  "theme_color": "#121213",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
