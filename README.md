@@ -19,7 +19,7 @@ Pick a shape (heart, star, smiley...) or paint your own on the 6x5 board. Enter 
 
 - Only **row 6** may be all green. An all-green row means the answer was found, so it ends the game; row 6 is the answer itself.
 - Rows are played top to bottom, so empty rows can only be at the bottom.
-- Every row uses a different word when possible.
+- The same word can be used on several rows. Rows with the same pattern share a word by default, so a checkerboard only needs two words. Turn **Repeat words** off to prefer different words.
 
 ## Run it
 

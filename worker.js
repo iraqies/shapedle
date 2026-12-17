@@ -4,7 +4,7 @@ importScripts('words.js', 'solver.js');
 self.onmessage = (e) => {
   const S = self.Shapedle;
   const { guesses, common } = self.WORDLE_WORDS;
-  const finder = S.makeFinder(e.data.grid, S.encodeAll(guesses), guesses.length);
+  const finder = S.makeFinder(e.data.grid, S.encodeAll(guesses), guesses.length, { repeat: e.data.repeat !== false });
   const hits = [];
   if (finder) {
     for (let i = 0; i < common.length; i++) {

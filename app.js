@@ -53,6 +53,7 @@
     brush: 0,
     mirror: false,
     autoFit: store.get('shapedle.autofit') !== '0',
+    repeat: store.get('shapedle.repeat') !== '0',
     revealed: true,
     feas: {},
     expanded: new Set(),
@@ -182,6 +183,17 @@
   $('#btn-mirror').addEventListener('click', (e) => {
     state.mirror = !state.mirror;
     e.currentTarget.setAttribute('aria-pressed', String(state.mirror));
+  });
+  const repeatBtn = $('#btn-repeat');
+  repeatBtn.setAttribute('aria-pressed', String(state.repeat));
+  repeatBtn.addEventListener('click', () => {
+    state.repeat = !state.repeat;
+    store.set('shapedle.repeat', state.repeat ? '1' : '0');
+    repeatBtn.setAttribute('aria-pressed', String(state.repeat));
+    state.picks = {};
+    state.pinned = {};
+    update();
+    toast(state.repeat ? 'Rows with the same pattern can reuse a word' : 'Using different words where possible');
   });
   $('#btn-clear').addEventListener('click', () => {
     state.grid = emptyGrid();
@@ -375,7 +387,7 @@
       state.solution = null;
       return;
     }
-    state.solution = S.solve(state.answer, state.grid, state.index, { keep: state.picks, pinned: state.pinned });
+    state.solution = S.solve(state.answer, state.grid, state.index, { keep: state.picks, pinned: state.pinned, repeat: state.repeat });
     state.picks = {};
     const stillPinned = {};
     state.solution.rows.forEach((rw) => {
@@ -539,9 +551,10 @@
     };
 
     const grid = state.grid.map((r) => r.slice());
+    const repeat = state.repeat;
     const fallback = () => {
       if (job.cancelled) return;
-      const finder = S.makeFinder(grid, S.encodeAll(guesses), guesses.length);
+      const finder = S.makeFinder(grid, S.encodeAll(guesses), guesses.length, { repeat });
       const hits = [];
       let i = 0;
       (function step() {
@@ -562,7 +575,7 @@
         else { worker.terminate(); onDone(e.data.words); }
       };
       worker.onerror = () => { worker.terminate(); job.worker = null; fallback(); };
-      worker.postMessage({ grid });
+      worker.postMessage({ grid, repeat });
     } catch (_) {
       fallback();
     }

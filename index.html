@@ -47,6 +47,7 @@
         </div>
         <div class="chiprow">
           <button class="chip" id="btn-mirror" type="button" aria-pressed="false">Mirror</button>
+          <button class="chip" id="btn-repeat" type="button" aria-pressed="true" title="Let rows with the same pattern use the same word">Repeat words</button>
           <button class="chip" id="btn-shuffle" type="button">Shuffle words</button>
           <button class="chip" id="btn-find" type="button">Find words</button>
           <button class="chip" id="btn-clear" type="button">Clear</button>
@@ -94,6 +95,7 @@
       <li><strong>Set the answer</strong>: tap <em>Today&rsquo;s word</em> or type any 5-letter word.</li>
       <li>Shapedle looks through the Wordle word list for <strong>real guesses</strong> that give exactly those colors, one per row. Tap a word to swap it, or <em>Shuffle words</em> for a new set.</li>
       <li><strong>Only row 6 can be all green.</strong> An all-green row means the answer was found, so it ends the game; row 6 is the answer itself.</li>
+      <li><strong>Words can repeat.</strong> Rows with the same pattern share a word by default, so a checkerboard only needs two words. Turn off <em>Repeat words</em> to prefer different ones.</li>
       <li>Not every shape works for every word. <em>Auto-fit</em> nudges tiles to the closest drawing a word can make, and <em>Find words</em> lists answers that can draw your exact shape.</li>
     </ol>
     <p class="hint">Painting tips: drag across tiles to paint, tap a painted tile with the same brush to erase it. Keys 1&ndash;4 switch brush, M toggles mirror.</p>

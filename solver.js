@@ -145,6 +145,7 @@
     const rng = opts.rng || Math.random;
     const pinned = opts.pinned || {};
     const keep = opts.keep || {};
+    const repeat = opts.repeat !== false; // default: the same word may be used on several rows
     const issues = validate(grid);
     const warnings = [];
 
@@ -180,6 +181,14 @@
     }
     for (const rw of todo) {
       if (rw.word) continue;
+      if (repeat) {
+        // identical patterns reuse one word, so a checkerboard only needs two words
+        const mate = todo.find((o) => o !== rw && o.key === rw.key && o.word);
+        if (mate) {
+          rw.word = mate.word;
+          continue;
+        }
+      }
       let pool = rw.candidates.filter((w) => !used.has(w));
       if (!pool.length) {
         pool = rw.candidates;
@@ -247,7 +256,8 @@
    * Fast "can this answer draw this shape?" test for scanning many answers.
    * G is encodeAll(guesses). Returns null if the shape can never work.
    */
-  function makeFinder(grid, G, n) {
+  function makeFinder(grid, G, n, opts) {
+    const repeat = !opts || opts.repeat !== false; // repeated rows can share a word, so one word per pattern is enough
     if (validate(grid).length) return null;
     const need = new Int16Array(NUM_KEYS);
     let played = 0;
@@ -255,7 +265,7 @@
       if (rowState(cells) !== 'full') continue;
       played++;
       const k = keyOf(cells);
-      if (k !== ALL_GREEN) need[k]++;
+      if (k !== ALL_GREEN) need[k] = repeat ? 1 : need[k] + 1;
     }
     if (!played) return null;
     const wanted = [];

@@ -46,7 +46,7 @@ test('solve returns words that really produce each row, all distinct, answer on 
     const ans = common[(n * 15) % common.length];
     const index = S.buildIndex(ans, guesses, common);
     for (const p of presets) {
-      const sol = S.solve(ans, p.grid, index, { rng: () => 0.5 });
+      const sol = S.solve(ans, p.grid, index, { rng: () => 0.5, repeat: false });
       if (!sol.ok) continue;
       solvedShapes++;
       const seen = new Set();
@@ -59,6 +59,43 @@ test('solve returns words that really produce each row, all distinct, answer on 
     }
   }
   assert.ok(solvedShapes > 0, 'expected at least one solvable shape');
+});
+
+test('repeat mode: rows with the same pattern share a word (checkerboard needs only two words)', () => {
+  const checker = presets.find((x) => x.id === 'checker').grid;
+  let tested = 0;
+  for (const ans of common.slice(0, 400)) {
+    const index = S.buildIndex(ans, guesses, common);
+    const sol = S.solve(ans, checker, index, { rng: () => 0.3 });
+    if (sol.issues.length) continue;
+    tested++;
+    const w = sol.words;
+    assert.equal(w[0], w[2]);
+    assert.equal(w[2], w[4]);
+    assert.equal(w[1], w[3]);
+    assert.notEqual(w[0], w[1]);
+    assert.equal(w[5], ans);
+    assert.equal(sol.warnings.length, 0);
+    w.forEach((word, r) => assert.deepEqual(S.scoreGuess(word, ans), checker[r]));
+  }
+  assert.ok(tested > 100, `only ${tested} answers could draw the checkerboard`);
+});
+
+test('repeat mode widens what the finder accepts; non-repeat needs distinct words', () => {
+  const G = S.encodeAll(guesses);
+  const frame = presets.find((x) => x.id === 'frame').grid; // rows 2-4 identical
+  const rep = S.makeFinder(frame, G, guesses.length, { repeat: true });
+  const uniq = S.makeFinder(frame, G, guesses.length, { repeat: false });
+  let a = 0;
+  let b = 0;
+  for (const ans of common.slice(0, 300)) {
+    const r = rep.check(ans);
+    const u = uniq.check(ans);
+    if (u) assert.ok(r, 'distinct-word solutions are also valid with repeats');
+    if (r) a++;
+    if (u) b++;
+  }
+  assert.ok(a > b, `repeat ${a} should exceed distinct ${b}`);
 });
 
 test('fitGrid always produces a solvable shape for ordinary answers', () => {
