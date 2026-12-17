@@ -8,7 +8,7 @@ Pick a shape (heart, star, smiley...) or paint your own on the 6x5 board. Enter 
 
 - Dark, Wordle-style UI that works on phones, tablets and desktops (touch drag-painting, keyboard support, high-contrast colors).
 - Today's word from the NYT puzzle endpoint, or type any 5-letter word. Today's word is blurred until you tap Show.
-- 11 starter shapes, ranked by how well today's word can draw them ("Exact fit" or "N tiles off").
+- 29 starter shapes (hearts, animals, objects, symbols...), ranked by how well today's word can draw them ("Exact fit" or "N tiles off"). Add your own in `presets.js`.
 - **Auto-fit**: nudges a shape's tiles to the closest drawing the word can actually make.
 - **Custom shape editor**: brushes, drag to paint, mirror mode.
 - **Find words**: searches every Wordle answer for the ones that can draw your exact shape (runs in a Web Worker).

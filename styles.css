@@ -275,9 +275,13 @@ h2 {
 .mini.row { grid-template-columns: repeat(5, 14px); }
 .mini.row i { width: 14px; height: 14px; }
 
+.more-shapes { display: none; margin: 4px auto 0; }
+
 @media (min-width: 960px) {
   .presets { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
   .preset { width: calc((100% - 30px) / 4); min-width: 88px; }
+  .presets.collapsed .preset.extra { display: none; }
+  .more-shapes { display: flex; align-items: center; justify-content: center; }
 }
 
 /* ---------- status ---------- */

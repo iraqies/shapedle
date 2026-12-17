@@ -326,15 +326,29 @@
     dom.presets.textContent = '';
     const items = PRESETS.map((p, i) => ({ p, i, f: state.feas[p.id] }));
     if (state.index) items.sort((a, b) => a.f.off - b.f.off || a.i - b.i);
-    items.forEach(({ p, f }) => {
+    items.forEach(({ p, f }, idx) => {
       const badge = !f ? '' : f.off === 0 ? 'Exact fit' : `${plural(f.off, 'tile')} off`;
       dom.presets.append(
-        el('button', { class: 'preset', type: 'button', onclick: () => applyPreset(p) },
+        el('button', { class: 'preset' + (idx >= COLLAPSED_SHAPES ? ' extra' : ''), type: 'button', onclick: () => applyPreset(p) },
           miniGrid(p.grid),
           el('span', { class: 'preset-name', text: p.name }),
           el('span', { class: 'badge' + (f && f.off === 0 ? ' ok' : ''), text: badge })));
     });
+    renderMoreShapes();
   }
+
+  // On wide screens the shape list shows two rows until expanded (phones scroll sideways instead).
+  const COLLAPSED_SHAPES = 8;
+  const moreBtn = $('#btn-more-shapes');
+  function renderMoreShapes() {
+    const collapsed = dom.presets.classList.contains('collapsed');
+    moreBtn.textContent = collapsed ? `Show all ${PRESETS.length} shapes` : 'Show fewer shapes';
+    moreBtn.setAttribute('aria-expanded', String(!collapsed));
+  }
+  moreBtn.addEventListener('click', () => {
+    dom.presets.classList.toggle('collapsed');
+    renderMoreShapes();
+  });
 
   $('#btn-surprise').addEventListener('click', () => {
     let pool = PRESETS;
